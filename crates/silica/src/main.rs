@@ -1028,6 +1028,7 @@ mod tests {
             control: None,
             size: None,
             frame: None,
+            lan_sync: false,
         };
 
         let mut args = base.clone();
