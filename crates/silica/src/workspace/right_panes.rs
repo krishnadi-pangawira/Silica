@@ -1503,76 +1503,89 @@ impl Workspace {
                     } else {
                         px(8.)
                     })
-                    .gap(px(3.))
                     .border_b_1()
                     .border_color(theme.border)
-                    .children(tab_button(
-                        self,
-                        "Backlinks",
-                        "links-coming-in",
-                        RightTab::Backlinks,
-                        cx,
-                    ))
-                    .children(tab_button(
-                        self,
-                        "Outgoing links",
-                        "links-going-out",
-                        RightTab::Outgoing,
-                        cx,
-                    ))
-                    .children(tab_button(self, "Tags", "tags", RightTab::Tags, cx))
-                    .children(tab_button(
-                        self,
-                        "All properties",
-                        "archive",
-                        RightTab::Properties,
-                        cx,
-                    ))
-                    .children(tab_button(self, "Outline", "list", RightTab::Outline, cx))
-                    .children(tab_button(
-                        self,
-                        "Footnotes",
-                        "list",
-                        RightTab::Footnotes,
-                        cx,
-                    ))
-                    .children(tab_button(
-                        self,
-                        "Kalender",
-                        "calendar",
-                        RightTab::Calendar,
-                        cx,
-                    ))
-                    .children(tab_button(
-                        self,
-                        "Tasks",
-                        "square-check",
-                        RightTab::Tasks,
-                        cx,
-                    ))
-                    .children(tab_button(
-                        self,
-                        "Flashcards",
-                        "layers",
-                        RightTab::Flashcards,
-                        cx,
-                    ))
-                    .children(tab_button(self, "AI chat", "zap", RightTab::AiChat, cx))
-                    .children(tab_button(self, "Graph", "git-fork", RightTab::Graph, cx))
-                    .children(tab_button(
-                        self,
-                        "File recovery",
-                        "clock",
-                        RightTab::FileRecovery,
-                        cx,
-                    ))
-                    .children(tab_button(
-                        self,
-                        crate::i18n::t("Local graph"),
-                        "binary",
-                        RightTab::LocalGraph,
-                        cx,
-                    ))
+                    // * Thirteen tabs need 400 px and the dock opens at 300:
+                    //   scroll the strip inside the dock instead of letting it
+                    //   paint over the window buttons and off the window edge.
+                    .child(
+                        div()
+                            .id("right-dock-tabs")
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .gap(px(3.))
+                            .min_w_0()
+                            .h_full()
+                            .overflow_x_scroll()
+                            .children(tab_button(
+                                self,
+                                "Backlinks",
+                                "links-coming-in",
+                                RightTab::Backlinks,
+                                cx,
+                            ))
+                            .children(tab_button(
+                                self,
+                                "Outgoing links",
+                                "links-going-out",
+                                RightTab::Outgoing,
+                                cx,
+                            ))
+                            .children(tab_button(self, "Tags", "tags", RightTab::Tags, cx))
+                            .children(tab_button(
+                                self,
+                                "All properties",
+                                "archive",
+                                RightTab::Properties,
+                                cx,
+                            ))
+                            .children(tab_button(self, "Outline", "list", RightTab::Outline, cx))
+                            .children(tab_button(
+                                self,
+                                "Footnotes",
+                                "list",
+                                RightTab::Footnotes,
+                                cx,
+                            ))
+                            .children(tab_button(
+                                self,
+                                "Kalender",
+                                "calendar",
+                                RightTab::Calendar,
+                                cx,
+                            ))
+                            .children(tab_button(
+                                self,
+                                "Tasks",
+                                "square-check",
+                                RightTab::Tasks,
+                                cx,
+                            ))
+                            .children(tab_button(
+                                self,
+                                "Flashcards",
+                                "layers",
+                                RightTab::Flashcards,
+                                cx,
+                            ))
+                            .children(tab_button(self, "AI chat", "zap", RightTab::AiChat, cx))
+                            .children(tab_button(self, "Graph", "git-fork", RightTab::Graph, cx))
+                            .children(tab_button(
+                                self,
+                                "File recovery",
+                                "clock",
+                                RightTab::FileRecovery,
+                                cx,
+                            ))
+                            .children(tab_button(
+                                self,
+                                crate::i18n::t("Local graph"),
+                                "binary",
+                                RightTab::LocalGraph,
+                                cx,
+                            )),
+                    )
                     .child(window_handle(
                         div().id("right-dock-space").flex_1().h_full(),
                         frameless,
