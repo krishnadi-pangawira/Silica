@@ -213,6 +213,20 @@ fn handle(root: &Path, token: &str, mut stream: TcpStream) {
         .get("content-length")
         .and_then(|v| v.parse().ok())
         .unwrap_or(0);
+    // Drain the body before any response so rejecting a request never leaves
+    // unread bytes in the socket buffer (Linux sends RST and hides the error).
+    if content_len > 64 * 1024 * 1024 {
+        json_error(&mut stream, "413 Payload Too Large", "body too large");
+        return;
+    }
+    let mut request_body = Vec::new();
+    if content_len > 0 {
+        request_body.resize(content_len, 0);
+        if reader.read_exact(&mut request_body).is_err() {
+            json_error(&mut stream, "400 Bad Request", "short body");
+            return;
+        }
+    }
     let (path_part, query) = target.split_once('?').unwrap_or((&target, ""));
     let provided = headers
         .get("x-silica-token")
@@ -269,11 +283,7 @@ fn handle(root: &Path, token: &str, mut stream: TcpStream) {
                 json_error(&mut stream, "403 Forbidden", "excluded path");
                 return;
             }
-            let mut body = vec![0u8; content_len];
-            if reader.read_exact(&mut body).is_err() {
-                json_error(&mut stream, "400 Bad Request", "short body");
-                return;
-            }
+            let body = request_body;
             let dest = root.join(&rel);
             if let Some(parent) = dest.parent() {
                 if let Err(e) = fs::create_dir_all(parent) {
